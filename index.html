@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f36b2b">
+  <meta name="description" content="Локальная аналитика продаж и рекламы магазина на маркетплейсе по CSV.">
+  <title>Сводка магазина — аналитика маркетплейса</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="uploadScreen" class="upload-screen">
+    <div class="upload-center">
+      <button id="openFileBtn" class="upload-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+        <span>Добавить CSV</span>
+      </button>
+      <p class="upload-hint">Загрузите CSV с продажами и рекламой</p>
+      <input id="csvInput" class="visually-hidden" type="file" accept=".csv,text/csv">
+    </div>
+  </main>
+
+  <main id="dashboard" class="dashboard" hidden>
+    <header class="topbar">
+      <div class="brand" aria-label="Сводка магазина">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9l8-5 8 5v10M8 19v-6h8v6M3 19h18"/></svg></span>
+        <span class="brand-name">маркет<span>·</span>сводка</span>
+      </div>
+      <div class="topbar-right">
+        <button id="telegramBtn" class="button button-primary telegram-topbar-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.2 18-3.5-7.3L3 10.2 21 3Zm-10.7 10.7L21 3"/></svg>
+          <span>Отправить сводку в Telegram</span>
+        </button>
+        <div class="file-chip"><span class="file-dot"></span><span id="fileName">Файл загружен</span></div>
+        <button id="replaceFileBtn" class="button button-secondary" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+          Другой CSV
+        </button>
+      </div>
+    </header>
+
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> АНАЛИТИКА МАГАЗИНА</div>
+        <h1>Сводка по продажам</h1>
+        <p id="periodText" class="page-subtitle">Данные за выбранный период</p>
+      </div>
+      <div class="updated-label"><span class="live-dot"></span> Данные из CSV</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Ключевые показатели">
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Выручка за период</span><span class="kpi-icon orange-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/></svg></span></div>
+        <div id="kpiRevenue" class="kpi-value">—</div>
+        <div id="kpiRevenueNote" class="kpi-note">По всем товарам</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Всего заказов</span><span class="kpi-icon blue-icon"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1 13H6L5 7Zm3 0V5a4 4 0 0 1 8 0v2"/></svg></span></div>
+        <div id="kpiOrders" class="kpi-value">—</div>
+        <div id="kpiOrdersNote" class="kpi-note">За весь период</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span>Расходы на рекламу</span><span class="kpi-icon peach-icon"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l9 5V5l-9 5H4Zm12-2a5 5 0 0 1 0 8M7 14l1.5 5H12l-2-4"/></svg></span></div>
+        <div id="kpiAd" class="kpi-value">—</div>
+        <div id="kpiAdNote" class="kpi-note">Доля от выручки: —</div>
+      </article>
+      <article class="kpi-card kpi-card-alert">
+        <div class="kpi-top"><span>Сигналы внимания</span><span class="kpi-icon red-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Zm0 6v4m0 3h.01"/></svg></span></div>
+        <div id="kpiSignals" class="kpi-value">—</div>
+        <div id="kpiSignalsNote" class="kpi-note">По последнему дню</div>
+      </article>
+    </section>
+
+    <section class="charts-section">
+      <div class="charts-heading">
+        <div><div class="section-kicker">ДИНАМИКА И СТРУКТУРА</div><h2>Показатели магазина</h2></div>
+        <span class="charts-period" id="chartsPeriod">За выбранный период</span>
+      </div>
+      <div class="charts-grid">
+        <article class="panel chart-card chart-revenue">
+          <div class="chart-title-row"><div><h3>Выручка по дням</h3><p>Сумма по всем товарам</p></div><span class="chart-symbol revenue-symbol">↗</span></div>
+          <div id="revenueChart" class="chart-container" role="img" aria-label="Линейный график выручки по дням"></div>
+        </article>
+        <article class="panel chart-card chart-ad">
+          <div class="chart-title-row"><div><h3>Доля рекламы по SKU</h3><p id="adChartCaption">Последний день периода</p></div><span class="chart-symbol ad-symbol">%</span></div>
+          <div id="adChart" class="chart-container chart-container-scroll" role="img" aria-label="Столбчатая диаграмма доли рекламы по товарам"></div>
+          <div class="chart-legend"><span><i class="legend-dot legend-good"></i> До 15%</span><span><i class="legend-dot legend-bad"></i> Выше порога</span><span class="threshold-key"><i></i> Порог 15%</span></div>
+        </article>
+        <article class="panel chart-card chart-stock">
+          <div class="chart-title-row"><div><h3>Остатки на складе</h3><p>Распределение по товарам, шт.</p></div><span class="chart-symbol stock-symbol">◔</span></div>
+          <div class="stock-chart-layout"><div id="stockChart" class="stock-chart-container" role="img" aria-label="Круговая диаграмма остатков по товарам"></div><div id="stockLegend" class="stock-legend"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel signals-panel">
+      <div class="panel-heading signals-heading">
+        <div>
+          <div class="section-kicker">ЧТО ТРЕБУЕТ ДЕЙСТВИЙ</div>
+          <h2>Сигналы</h2>
+          <p id="signalsCaption">Проверяем последний день в загруженном файле.</p>
+        </div>
+        <span id="signalCount" class="signal-counter">0</span>
+      </div>
+      <div id="signalsList" class="signals-list"></div>
+    </section>
+
+
+    <section class="panel table-panel">
+      <div class="panel-heading table-heading">
+        <div>
+          <div class="section-kicker">ДЕТАЛИ</div>
+          <h2>Данные по товарам</h2>
+          <p>Последние записи находятся сверху. Цветом отмечены важные показатели.</p>
+        </div>
+        <div class="table-tools"><span id="rowCount" class="count-pill">0 строк</span></div>
+      </div>
+      <div class="table-legend" aria-label="Обозначения цветов">
+        <span><i class="legend-dot legend-good"></i> Всё хорошо</span>
+        <span><i class="legend-dot legend-bad"></i> Проблема</span>
+        <span><i class="legend-dot legend-info"></i> Требует внимания</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>Дата</th><th>SKU / товар</th><th class="numeric">Заказы</th><th class="numeric">Выручка</th><th class="numeric">Реклама</th><th class="numeric">Доля рекламы</th><th class="numeric">Остаток</th><th class="numeric">Запас, дней</th>
+          </tr></thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-footnote">Доля рекламы = рекламные расходы / выручка. Запас в днях рассчитан по средним заказам за последние три доступных дня.</div>
+    </section>
+
+    <footer class="footer"><span>МАРКЕТ·СВОДКА</span><span>В Pollinations передаются дата, сигналы и SKU без сигналов · полный CSV не отправляется</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
